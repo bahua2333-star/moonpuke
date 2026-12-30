@@ -10,6 +10,10 @@ pub const RANK_BIG_JOKER : Int32 = 17
 
 pub const RANK_SMALL_JOKER : Int32 = 16
 
+pub fn beats(Combo, Combo) -> Bool
+
+pub fn beats_cards(Array[Card], Combo) -> Bool
+
 pub fn big_joker() -> Card
 
 pub fn classify(Array[Card]) -> Combo

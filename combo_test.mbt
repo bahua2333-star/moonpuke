@@ -35,8 +35,8 @@ test "main rank" {
 test "invalid basics" {
   assert_eq(kind_of("34"), Invalid)
   assert_eq(kind_of("334"), Invalid)
-  assert_eq(kind_of("333444"), Invalid) // 飞机下一阶段实现
-  assert_eq(kind_of("34567"), Invalid) // 顺子下一阶段实现
+  assert_eq(kind_of("333444"), Plane)
+  assert_eq(kind_of("34567"), Straight)
   assert_eq(@moonpuke.classify([]).kind, Invalid)
 }
 
