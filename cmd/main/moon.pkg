@@ -1,0 +1,5 @@
+import {
+  "bahua2333-star/moonpuke",
+}
+
+pkgtype(kind: "executable")

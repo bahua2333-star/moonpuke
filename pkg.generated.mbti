@@ -1,0 +1,65 @@
+// Generated file, DON'T EDIT IT
+package "bahua2333-star/moonpuke"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const RANK_BIG_JOKER : Int32 = 17
+
+pub const RANK_SMALL_JOKER : Int32 = 16
+
+pub fn big_joker() -> Card
+
+pub fn contains_cards(Array[Card], Array[Card]) -> Bool
+
+pub fn double_deck() -> Array[Card]
+
+pub fn format_cards(Array[Card]) -> String
+
+pub fn format_ranks(Array[Card]) -> String
+
+pub fn make_card(Int32, Int32) -> Card?
+
+pub fn make_rng(Int32) -> Rng
+
+pub fn parse_cards(String) -> Array[Card]?
+
+pub fn rank_counts(Array[Card]) -> Array[Int32]
+
+pub fn rank_label(Int32) -> String
+
+pub fn remove_cards(Array[Card], Array[Card]) -> Array[Card]?
+
+pub fn shuffled(Array[Card], Int32) -> Array[Card]
+
+pub fn single_deck() -> Array[Card]
+
+pub fn small_joker() -> Card
+
+pub fn sort_cards(Array[Card]) -> Unit
+
+pub fn suit_symbol(Int32) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Card {
+  rank : Int32
+  suit : Int32
+}
+pub fn Card::is_joker(Self) -> Bool
+pub fn Card::label(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Rng {
+  mut state : UInt64
+}
+pub fn Rng::next_int(Self, Int32) -> Int32
+pub fn Rng::next_u64(Self) -> UInt64
+
+// Type aliases
+
+// Traits
