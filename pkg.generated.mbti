@@ -12,17 +12,27 @@ pub const RANK_SMALL_JOKER : Int32 = 16
 
 pub fn big_joker() -> Card
 
+pub fn classify(Array[Card]) -> Combo
+
+pub fn classify_with(Array[Card], ComboRules) -> Combo
+
 pub fn contains_cards(Array[Card], Array[Card]) -> Bool
 
 pub fn double_deck() -> Array[Card]
+
+pub fn doudizhu_rules() -> ComboRules
 
 pub fn format_cards(Array[Card]) -> String
 
 pub fn format_ranks(Array[Card]) -> String
 
+pub fn invalid_combo(Int32) -> Combo
+
 pub fn make_card(Int32, Int32) -> Card?
 
 pub fn make_rng(Int32) -> Rng
+
+pub fn paodekuai_rules() -> ComboRules
 
 pub fn parse_cards(String) -> Array[Card]?
 
@@ -52,6 +62,48 @@ pub(all) struct Card {
 }
 pub fn Card::is_joker(Self) -> Bool
 pub fn Card::label(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Combo {
+  kind : ComboKind
+  main_rank : Int32
+  length : Int32
+  chain : Int32
+  bomb_tier : Int32
+}
+pub fn Combo::describe(Self) -> String
+pub fn Combo::is_bomb(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ComboKind {
+  Invalid
+  Single
+  Pair
+  Triple
+  TripleWithSingle
+  TripleWithPair
+  Straight
+  PairChain
+  Plane
+  PlaneWithSingles
+  PlaneWithPairs
+  FourWithTwoSingles
+  FourWithTwoPairs
+  FourWithThree
+  Bomb
+  Rocket
+  StraightFlush
+}
+pub fn ComboKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ComboRules {
+  min_pair_chain : Int32
+  triple_alone : Bool
+  triple_with_single : Bool
+  four_with_two : Bool
+  four_with_three : Bool
+}
 
 #derive(@debug.Debug)
 pub(all) struct Rng {
