@@ -35,7 +35,13 @@ test "guandan low sequences" {
   assert_true(@moonpuke.beats(high, low))
   // AA2233 最小三连对，AAA222 最小钢板
   assert_eq(gkind("AA2233", 7), PairChain)
-  assert_eq(gkind("AAA222", 7), Plane)
+  let lowest = @moonpuke.classify_guandan(must_parse("AAA222"), 7)
+  let middle = @moonpuke.classify_guandan(must_parse("333444"), 7)
+  let highest = @moonpuke.classify_guandan(must_parse("KKKAAA"), 7)
+  assert_eq(lowest.kind, Plane)
+  assert_true(@moonpuke.beats(middle, lowest))
+  assert_true(@moonpuke.beats(highest, middle))
+  assert_true(!@moonpuke.beats(lowest, highest))
   assert_eq(gkind("JQKA2", 7), Invalid)
 }
 
@@ -105,4 +111,10 @@ test "guandan beats with wild" {
   let target = @moonpuke.classify_guandan(must_parse("34567"), 9)
   assert_true(@moonpuke.guandan_beats(must_parse("45689♥"), target, 9))
   assert_true(!@moonpuke.guandan_beats(must_parse("34569♥"), target, 9))
+}
+
+///|
+test "guandan rejects impossible wildcard counts" {
+  assert_eq(gkind("5♥5♥5♥", 5), Invalid)
+  assert_eq(gkind("3", 2), Invalid)
 }

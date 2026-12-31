@@ -41,15 +41,22 @@ test "property: parse and format roundtrip ranks" {
 ///|
 test "property: legal plays all beat target and come from hand" {
   let rules = @moonpuke.doudizhu_rules()
-  let target = @moonpuke.classify(must_parse("8899"))
+  let target = @moonpuke.classify(must_parse("667788"))
+  assert_eq(target.kind, PairChain)
+  let mut hits = 0
   for seed in 1..<=30 {
     let hand = random_hand(seed * 31 + 7, 20)
     for play in @moonpuke.legal_plays(hand, target, rules) {
+      if play.combo.kind == PairChain {
+        hits += 1
+      }
+      assert_true(@moonpuke.beats_cards(play.cards, target))
       assert_true(play.combo.kind != Invalid)
       assert_true(@moonpuke.beats(play.combo, target))
       assert_true(@moonpuke.contains_cards(hand, play.cards))
     }
   }
+  assert_true(hits > 0)
 }
 
 ///|
@@ -59,7 +66,7 @@ test "property: decompose covers hand in min_steps" {
     let hand = random_hand(seed * 17 + 3, 17)
     let plan = @moonpuke.decompose(hand, rules)
     assert_eq(plan.length(), @moonpuke.min_steps(hand, rules))
-    // 拆牌方案的并集恰好是原手牌（点数多重集相等）
+    // 逐张核对点数和花色，防止重复使用同一张牌。
     let covered : Array[@moonpuke.Card] = []
     for play in plan {
       assert_true(play.combo.kind != Invalid)
@@ -67,7 +74,7 @@ test "property: decompose covers hand in min_steps" {
         covered.push(c)
       }
     }
-    assert_eq(@moonpuke.format_ranks(covered), @moonpuke.format_ranks(hand))
+    assert_eq(@moonpuke.format_cards(covered), @moonpuke.format_cards(hand))
   }
 }
 
@@ -91,30 +98,36 @@ test "property: tracker remaining plus seen equals deck" {
 
 ///|
 test "property: guandan classify is among interpretations" {
-  // 双副随机抽 10 张、随机级数：最优解释必在全部解释之中，
-  // 且任一解释都能被 classify 的炸弹等级压制或持平
+  // 用实际牌面构造顺子和逢人配，另留一组确实无解的牌。
+  let mut ambiguous = 0
   for seed in 1..<=30 {
-    let deck = @moonpuke.shuffled(@moonpuke.double_deck(), seed * 101 + 11)
-    let cards : Array[@moonpuke.Card] = []
-    for i in 0..<10 {
-      cards.push(deck[i])
+    let start = 3 + seed % 8
+    let fixed : Array[@moonpuke.Card] = []
+    for i in 0..<4 {
+      fixed.push({ rank: start + i, suit: (i + seed) % 4, })
     }
-    let level = 3 + seed % 13
+    let level = 15
+    fixed.push({ rank: level, suit: 1, })
+    let cards = @moonpuke.shuffled(fixed, seed)
     let options = @moonpuke.guandan_interpretations(cards, level)
     let best = @moonpuke.classify_guandan(cards, level)
-    if options.length() == 0 {
-      assert_eq(best.kind, Invalid)
-    } else {
-      let mut found = false
-      for combo in options {
-        if combo == best {
-          found = true
-        }
-        assert_true(best.bomb_tier >= combo.bomb_tier)
-      }
-      assert_true(found)
+    assert_true(options.contains(best))
+    assert_eq(best.kind, Straight)
+    assert_eq(best.main_rank, start + 4)
+    if options.length() > 1 {
+      ambiguous += 1
     }
+    for combo in options {
+      assert_true(!@moonpuke.beats(combo, best))
+    }
+    let invalid = @moonpuke.shuffled(
+      must_parse("3♠7♥J♣小王大王"),
+      seed,
+    )
+    assert_eq(@moonpuke.guandan_interpretations(invalid, level).length(), 0)
+    assert_eq(@moonpuke.classify_guandan(invalid, level).kind, Invalid)
   }
+  assert_true(ambiguous > 0)
 }
 
 ///|

@@ -90,6 +90,8 @@ pub fn paodekuai_rules() -> ComboRules
 
 pub fn parse_cards(String) -> Array[Card]?
 
+pub fn parse_suited_cards(String) -> Array[Card]?
+
 pub fn rank_counts(Array[Card]) -> Array[Int32]
 
 pub fn rank_label(Int32) -> String
@@ -105,6 +107,8 @@ pub fn small_joker() -> Card
 pub fn sort_cards(Array[Card]) -> Unit
 
 pub fn suit_symbol(Int32) -> String
+
+pub fn tracker_for_deck(Array[Card]) -> CardTracker?
 
 pub fn tracker_from(Int32, Array[Card]) -> CardTracker?
 

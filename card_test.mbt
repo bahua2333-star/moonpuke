@@ -89,3 +89,27 @@ test "remove and contains" {
   }
   assert_true(!@moonpuke.contains_cards(hand, must_parse("333")))
 }
+
+///|
+test "implicit suits skip occupied cards of the same rank" {
+  for text in ["34563", "33♠", "3♠34563", "3333"] {
+    assert_true(@moonpuke.tracker_from(1, must_parse(text)) is Some(_))
+  }
+  assert_true(@moonpuke.tracker_from(2, must_parse("33333333")) is Some(_))
+}
+
+///|
+test "explicit suits prevent accidental wildcards" {
+  assert_true(@moonpuke.parse_suited_cards("455♥") is None)
+  assert_true(@moonpuke.parse_suited_cards("♥♣5") is None)
+  assert_true(@moonpuke.parse_suited_cards("5♠♥") is None)
+  assert_true(@moonpuke.parse_suited_cards("♥小王") is None)
+  match @moonpuke.parse_suited_cards("♠5 5♥ 小王") {
+    Some(cards) => {
+      assert_true(!@moonpuke.is_wild(cards[0], 5))
+      assert_true(@moonpuke.is_wild(cards[1], 5))
+      assert_eq(cards[2], @moonpuke.small_joker())
+    }
+    None => fail("all non-jokers have suits")
+  }
+}

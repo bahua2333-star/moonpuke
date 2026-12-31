@@ -357,3 +357,25 @@ pub fn has_beating_play(
 ) -> Bool {
   legal_plays(hand, target, rules).length() > 0
 }
+
+///|
+/// 跟牌时只判断本次提交的整组牌，不能用其中的子集代替。
+/// 默认解释失败时，飞机还可能以另一种链长或主点压过目标。
+fn follow_combo(
+  cards : Array[Card],
+  target : Combo,
+  rules : ComboRules,
+) -> Combo? {
+  let combo = classify_with(cards, rules)
+  if beats(combo, target) {
+    return Some(combo)
+  }
+  if target.kind == PlaneWithSingles && cards.length() == target.length {
+    for play in legal_plays(cards, target, rules) {
+      if play.cards.length() == cards.length() {
+        return Some(play.combo)
+      }
+    }
+  }
+  None
+}

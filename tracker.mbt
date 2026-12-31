@@ -1,10 +1,8 @@
 ///|
 /// 记牌器：由已知的牌（自己的手牌 + 已打出的牌）推断未见牌的分布。
 ///
-/// 三款游戏共用：斗地主/跑得快单副，掼蛋双副。记录时做张数校验，
-/// 超过牌堆总量的记录会被拒绝，避免记错牌后推断全盘皆错。
-/// 典型用法：开局把自己手牌记入，每手出牌后把打出的牌记入，
-/// `remaining_rank` 即其他玩家手里该点数还剩几张。
+/// 标准牌堆用 new_tracker，裁剪牌堆用 tracker_for_deck。
+/// 记录自己的起手牌后，只追加此前未见的牌，不能再重复记入自己的出牌。
 
 ///|
 /// 记牌器状态。`seen` 按 rank*5+suit 索引（suit 0–3 为花色，4 为王）。
@@ -12,14 +10,45 @@
 pub(all) struct CardTracker {
   /// 牌堆副数（1 或 2）。
   decks : Int32
-  /// 已见牌计数。
+  /// 已见牌计数（含构造时排除的牌）。
   mut seen : Array[Int32]
 }
 
 ///|
-/// 新建记牌器。decks 为牌堆副数（斗地主/跑得快 1，掼蛋 2）。
+/// 标准牌堆记牌器。decks 为牌堆副数（斗地主 1，掼蛋 2）。
 pub fn new_tracker(decks : Int32) -> CardTracker {
   { decks, seen: Array::make(18 * 5, 0), }
+}
+
+///|
+/// 为实际牌堆创建记牌器。支持单副、双副及其子集，如 paodekuai_deck(15)。
+/// 将缺少的牌标为不可用。非法牌面或超过双副上限时返回 None。
+pub fn tracker_for_deck(deck : Array[Card]) -> CardTracker? {
+  let tracker = new_tracker(2)
+  if !tracker.record(deck) {
+    return None
+  }
+  let mut decks = 1
+  for count in tracker.seen {
+    if count > 1 {
+      decks = 2
+    }
+  }
+  let result = new_tracker(decks)
+  for c in single_deck() {
+    let i = c.rank * 5 + c.suit
+    result.seen[i] = decks - tracker.seen[i]
+  }
+  Some(result)
+}
+
+///|
+fn valid_tracker_card(card : Card) -> Bool {
+  if card.is_joker() {
+    card.rank <= RANK_BIG_JOKER && card.suit == 4
+  } else {
+    card.rank >= 3 && card.suit >= 0 && card.suit < 4
+  }
 }
 
 ///|
@@ -28,7 +57,7 @@ pub fn new_tracker(decks : Int32) -> CardTracker {
 pub fn CardTracker::record(self : CardTracker, cards : Array[Card]) -> Bool {
   let delta : Array[Int32] = Array::make(18 * 5, 0)
   for c in cards {
-    if c.rank < 3 || c.rank > 17 || c.suit < 0 || c.suit > 4 {
+    if !valid_tracker_card(c) {
       return false
     }
     delta[c.rank * 5 + c.suit] += 1
@@ -49,12 +78,18 @@ pub fn CardTracker::record(self : CardTracker, cards : Array[Card]) -> Bool {
 ///|
 /// 某张具体的牌还剩几张未见（双副时同名牌有两张）。
 pub fn CardTracker::remaining_card(self : CardTracker, card : Card) -> Int32 {
+  if !valid_tracker_card(card) {
+    return 0
+  }
   self.decks - self.seen[card.rank * 5 + card.suit]
 }
 
 ///|
 /// 某点数还剩几张未见（所有花色合计，大小王按点数单独计）。
 pub fn CardTracker::remaining_rank(self : CardTracker, rank : Int32) -> Int32 {
+  if rank < 3 || rank > RANK_BIG_JOKER {
+    return 0
+  }
   let total = if rank >= RANK_SMALL_JOKER { self.decks } else { self.decks * 4 }
   let mut seen_count = 0
   for suit in 0..<5 {

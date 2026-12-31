@@ -90,8 +90,25 @@ test "anti spring score" {
 test "plane ambiguity accepted when following" {
   // 上家飞机带单主点 5（333444555+678），玩家出 444555666777：
   // 规范解释是四链飞机，但三链飞机带单（444555666+777）的解释能压过
+  let target = @moonpuke.classify(must_parse("333444555678"))
+  let mine = must_parse("444555666777")
+  assert_true(@moonpuke.beats_cards(mine, target))
+  let hints = @moonpuke.legal_plays(mine, target, @moonpuke.doudizhu_rules())
+  assert_true(play_signatures(hints).contains("444555666777"))
   let game = make_game("3334445556789", "444555666777", "3", 0)
   assert_true(game.play(0, must_parse("333444555678")))
   assert_true(game.play(1, must_parse("444555666777")))
   assert_eq(game.winner, 1)
+}
+
+///|
+test "following requires all cards, even if a bomb subset wins" {
+  let target = @moonpuke.classify(must_parse("333444555678"))
+  let mine = must_parse("9999AAKKQQJJ")
+  assert_true(!@moonpuke.beats_cards(mine, target))
+  let game = make_game("3334445556789", "9999AAKKQQJJ", "2", 0)
+  assert_true(game.play(0, must_parse("333444555678")))
+  assert_true(!game.play(1, mine))
+  assert_eq(game.current, 1)
+  assert_eq(game.hands[1].length(), 12)
 }

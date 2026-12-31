@@ -69,3 +69,48 @@ test "tracker summary" {
   let summary = tracker2.summary()
   assert_true(summary.length() > 0)
 }
+
+///|
+test "tracker for both paodekuai decks counts only playable cards" {
+  for size in [15, 16] {
+    let deck = @moonpuke.paodekuai_deck(size)
+    match @moonpuke.tracker_for_deck(deck) {
+      None => fail("valid paodekuai deck")
+      Some(t) => {
+        assert_eq(t.unseen_count(), size * 3)
+        assert_eq(t.remaining_rank(14), 1)
+        assert_eq(t.remaining_rank(15), if size == 15 { 1 } else { 3 })
+        assert_eq(t.remaining_rank(17), 0)
+        assert_true(!t.record(must_parse("3♠大王")))
+        assert_true(!t.record(must_parse("A♥")))
+        assert_eq(t.unseen_count(), size * 3)
+        let hand : Array[@moonpuke.Card] = []
+        for i in 0..<size {
+          hand.push(deck[i])
+        }
+        assert_true(t.record(hand))
+        assert_eq(t.unseen_count(), size * 2)
+      }
+    }
+  }
+}
+
+///|
+test "custom tracker validates suits, multiplicities and bounds" {
+  assert_true(
+    @moonpuke.tracker_for_deck(must_parse("大王大王大王")) is None,
+  )
+  assert_true(@moonpuke.tracker_for_deck([{ rank: 17, suit: 0, }]) is None)
+  let t = @moonpuke.new_tracker(1)
+  assert_true(!t.record([{ rank: 3, suit: 4, }]))
+  assert_eq(t.remaining_rank(18), 0)
+  assert_eq(t.remaining_card({ rank: -1, suit: 1, }), 0)
+  match @moonpuke.tracker_for_deck(@moonpuke.double_deck()) {
+    Some(full) => {
+      assert_eq(full.unseen_count(), 108)
+      assert_true(full.record(@moonpuke.double_deck()))
+      assert_eq(full.unseen_count(), 0)
+    }
+    None => fail("valid double deck")
+  }
+}

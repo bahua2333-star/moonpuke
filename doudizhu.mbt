@@ -4,7 +4,7 @@
 ///
 /// 叫地主采用简化口径：由外部决定地主后调用 `call_landlord`，
 /// 底牌归地主并由地主先出；抢地主的倍数变化可通过调高底分表达。
-/// 出牌校验走枚举：只要所出牌有一种牌型解释能压过上家即合法，
+/// 跟牌时对有歧义的飞机补查其他解释：只要所出牌有一种牌型解释能压过上家即合法，
 /// 飞机等歧义牌型不会被误判。
 
 ///|
@@ -110,21 +110,11 @@ pub fn DoudizhuGame::play(
   }
   let rules = doudizhu_rules()
   let combo : Combo = match self.last_play {
-    Some(last) if self.last_player != player => {
-      // 跟牌：枚举中存在同牌面且能压过的解释才合法
-      let sig = format_ranks(cards)
-      let mut found : Combo? = None
-      for p in legal_plays(hand, last.combo, rules) {
-        if format_ranks(p.cards) == sig {
-          found = Some(p.combo)
-          break
-        }
-      }
-      match found {
+    Some(last) if self.last_player != player =>
+      match follow_combo(cards, last.combo, rules) {
         Some(c) => c
         None => return false
       }
-    }
     _ => {
       let c = classify_with(cards, rules)
       if c.kind == Invalid {

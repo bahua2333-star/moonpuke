@@ -1,13 +1,7 @@
 ///|
 /// moonpuke —— 中国经典扑克规则引擎（纯 MoonBit，零依赖）。
 ///
-/// 背景：MoonBit 生态已有棋牌规则库 wbgxiaosu/moonqipai，收录围棋、
-/// 象棋、国际象棋、五子棋、黑白棋、跳棋、21 点、梭哈、UNO 九种游戏，
-/// 但中国经典扑克（斗地主 / 跑得快 / 掼蛋）这一整类在 mooncakes 上
-/// 检索不到现成包。本库补齐这一类：三款游戏共享同一套牌型判定与
-/// 出牌枚举层，差异（副数、级牌、逢人配、贡牌、必管等）以规则参数
-/// 和各游戏状态机表达。
-///
+/// 斗地主与跑得快共用牌型判定与枚举，掼蛋单独处理级牌与逢人配。
 /// 本文件是共享层地基：牌模型、文本解析/格式化、牌堆构建与种子洗牌。
 
 ///|
@@ -136,15 +130,26 @@ pub fn format_ranks(cards : Array[Card]) -> String {
 ///|
 /// 解析牌面文本。支持紧凑写法 `334455`、`10JQKA2`、`小王大王`，
 /// 也支持带花色写法 `A♠ K♥ 10♦` 或 `♠A ♥K`；空格、逗号忽略。
-/// 未写花色的牌按同点数出现次序轮流分配 ♠♥♣♦，保证同点数牌
-/// 花色互不相同（双副牌时第五张起重复）。解析失败返回 None。
+/// 未写花色时轮流分配，并优先使用同点数中出现最少的花色。
+/// 只需要点数的场景可用此接口。掼蛋和牌局记录请用 parse_suited_cards。
 pub fn parse_cards(text : String) -> Array[Card]? {
+  parse_card_text(text, false)
+}
+
+///|
+/// 解析真实牌面。所有普通牌必须标明花色，大小王不用花色。
+/// 副数和牌堆上限由记牌器检查。
+pub fn parse_suited_cards(text : String) -> Array[Card]? {
+  parse_card_text(text, true)
+}
+
+///|
+fn parse_card_text(text : String, require_suits : Bool) -> Array[Card]? {
   let chars : Array[Char] = []
   for ch in text {
     chars.push(ch)
   }
   let cards : Array[Card] = []
-  let seen : Array[Int32] = Array::make(18, 0)
   let mut pending_suit = -1
   let mut i = 0
   while i < chars.length() {
@@ -162,8 +167,10 @@ pub fn parse_cards(text : String) -> Array[Card]? {
       _ => -1
     }
     if suit_of >= 0 {
-      if pending_suit < 0 &&
-        cards.length() > 0 &&
+      if pending_suit >= 0 {
+        return None
+      }
+      if cards.length() > 0 &&
         cards[cards.length() - 1].suit == 4 &&
         !cards[cards.length() - 1].is_joker() {
         // 上一张是未定花色的普通牌（suit 暂记 4），把花色补上。
@@ -177,12 +184,10 @@ pub fn parse_cards(text : String) -> Array[Card]? {
     }
     // 大小王
     if ch == '小' || ch == '大' {
-      if i + 1 >= chars.length() || chars[i + 1] != '王' {
+      if pending_suit >= 0 || i + 1 >= chars.length() || chars[i + 1] != '王' {
         return None
       }
       cards.push(if ch == '小' { small_joker() } else { big_joker() })
-      seen[if ch == '小' { RANK_SMALL_JOKER } else { RANK_BIG_JOKER }] += 1
-      pending_suit = -1
       i += 2
       continue
     }
@@ -215,18 +220,37 @@ pub fn parse_cards(text : String) -> Array[Card]? {
       4 // 暂记未定，解析结束后统一分配
     }
     cards.push({ rank, suit, })
-    seen[rank] += 1
     pending_suit = -1
     i += 1
   }
-  // 给未定花色的牌按出现次序轮流分配 ♠♥♣♦，
-  // 保证同点数牌花色互不相同，顺子也不会误成同花顺。
-  let mut assigned = 0
+  if pending_suit >= 0 {
+    return None
+  }
+  // 先为显式牌面预留位置，再沿用紧凑写法的轮转顺序。
+  let assigned : Array[Int32] = Array::make(18 * 4, 0)
+  for c in cards {
+    if c.suit < 4 {
+      assigned[c.rank * 4 + c.suit] += 1
+    }
+  }
+  let mut next_suit = 0
   for idx in 0..<cards.length() {
     let c = cards[idx]
     if c.suit == 4 && !c.is_joker() {
-      cards[idx] = { rank: c.rank, suit: assigned % 4, }
-      assigned += 1
+      if require_suits {
+        return None
+      }
+      let offset = c.rank * 4
+      let mut suit = next_suit
+      for step in 1..<4 {
+        let candidate = (next_suit + step) % 4
+        if assigned[offset + candidate] < assigned[offset + suit] {
+          suit = candidate
+        }
+      }
+      cards[idx] = { rank: c.rank, suit, }
+      assigned[offset + suit] += 1
+      next_suit = (suit + 1) % 4
     }
   }
   Some(cards)

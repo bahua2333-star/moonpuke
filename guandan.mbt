@@ -38,7 +38,7 @@ pub fn is_wild(card : Card, level : Int32) -> Bool {
 
 ///|
 /// 序列点数集合的主点：连续且最大不超过 A 时取最大点；
-/// A2345 / AA2233 / AAA222 这类低序列取其自然主点（5 / 3 / 15→按 2 计）。
+/// A2345 / AA2233 / AAA222 这类低序列取其自然主点（5 / 3 / 2，按大小比较）。
 /// 不是合法序列返回 -1。ranks 为互不相同的点数数组。
 fn sequence_main(ranks : Array[Int32]) -> Int32 {
   let sorted = ranks.copy()
@@ -57,7 +57,8 @@ fn sequence_main(ranks : Array[Int32]) -> Int32 {
     return 3
   }
   if n == 2 && sorted[0] == 14 && sorted[1] == 15 {
-    return 15
+    // 这里是序列比较值，不能使用单张 2 的编码 15。
+    return 2
   }
   if sorted[n - 1] > 14 {
     return -1
@@ -227,6 +228,10 @@ pub fn guandan_interpretations(
     } else {
       fixed.push(c)
     }
+  }
+  // 双副牌最多有两张红桃级牌，拒绝非法输入后再做替换搜索。
+  if wilds > 2 || cards.length() > 8 || level < 3 || level > 15 {
+    return []
   }
   let results : Array[Combo] = []
   let seen : Map[String, Bool] = Map([])

@@ -133,20 +133,11 @@ pub fn PaodekuaiGame::play(
   }
   let rules = paodekuai_rules()
   let combo : Combo = match self.last_play {
-    Some(last) if self.last_player != player => {
-      let sig = format_ranks(cards)
-      let mut found : Combo? = None
-      for p in legal_plays(hand, last.combo, rules) {
-        if format_ranks(p.cards) == sig {
-          found = Some(p.combo)
-          break
-        }
-      }
-      match found {
+    Some(last) if self.last_player != player =>
+      match follow_combo(cards, last.combo, rules) {
         Some(c) => c
         None => return false
       }
-    }
     _ => {
       let c = classify_with(cards, rules)
       if c.kind == Invalid {

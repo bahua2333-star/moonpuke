@@ -425,5 +425,5 @@ pub fn beats(a : Combo, b : Combo) -> Bool {
 ///|
 /// 一组牌（按斗地主规则判定）能否压过目标牌型。
 pub fn beats_cards(cards : Array[Card], target : Combo) -> Bool {
-  beats(classify(cards), target)
+  follow_combo(cards, target, doudizhu_rules()) is Some(_)
 }
