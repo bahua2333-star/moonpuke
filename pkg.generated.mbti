@@ -10,6 +10,8 @@ pub const RANK_BIG_JOKER : Int32 = 17
 
 pub const RANK_SMALL_JOKER : Int32 = 16
 
+pub fn all_plays(Array[Card], ComboRules) -> Array[Play]
+
 pub fn beats(Combo, Combo) -> Bool
 
 pub fn beats_cards(Array[Card], Combo) -> Bool
@@ -30,7 +32,11 @@ pub fn format_cards(Array[Card]) -> String
 
 pub fn format_ranks(Array[Card]) -> String
 
+pub fn has_beating_play(Array[Card], Combo, ComboRules) -> Bool
+
 pub fn invalid_combo(Int32) -> Combo
+
+pub fn legal_plays(Array[Card], Combo, ComboRules) -> Array[Play]
 
 pub fn make_card(Int32, Int32) -> Card?
 
@@ -107,6 +113,12 @@ pub(all) struct ComboRules {
   triple_with_single : Bool
   four_with_two : Bool
   four_with_three : Bool
+}
+
+#derive(@debug.Debug)
+pub(all) struct Play {
+  cards : Array[Card]
+  combo : Combo
 }
 
 #derive(@debug.Debug)
