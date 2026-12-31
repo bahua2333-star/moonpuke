@@ -46,6 +46,8 @@ pub fn make_rng(Int32) -> Rng
 
 pub fn min_steps(Array[Card], ComboRules) -> Int32
 
+pub fn new_doudizhu(Int32, Int32) -> DoudizhuGame
+
 pub fn paodekuai_rules() -> ComboRules
 
 pub fn parse_cards(String) -> Array[Card]?
@@ -118,6 +120,30 @@ pub(all) struct ComboRules {
   four_with_two : Bool
   four_with_three : Bool
 }
+
+#derive(@debug.Debug)
+pub(all) struct DoudizhuGame {
+  mut hands : Array[Array[Card]]
+  mut bottom : Array[Card]
+  mut landlord : Int32
+  mut current : Int32
+  mut last_play : Play?
+  mut last_player : Int32
+  mut pass_count : Int32
+  mut bombs : Int32
+  mut landlord_plays : Int32
+  mut farmer_plays : Int32
+  mut winner : Int32
+  mut base_score : Int32
+}
+pub fn DoudizhuGame::call_landlord(Self, Int32) -> Bool
+pub fn DoudizhuGame::is_anti_spring(Self) -> Bool
+pub fn DoudizhuGame::is_leading(Self) -> Bool
+pub fn DoudizhuGame::is_spring(Self) -> Bool
+pub fn DoudizhuGame::multiplier(Self) -> Int32
+pub fn DoudizhuGame::pass(Self, Int32) -> Bool
+pub fn DoudizhuGame::play(Self, Int32, Array[Card]) -> Bool
+pub fn DoudizhuGame::score(Self) -> (Int32, Int32)
 
 #derive(@debug.Debug)
 pub(all) struct Play {
