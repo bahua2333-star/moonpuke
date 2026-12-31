@@ -6,7 +6,15 @@
 fn must_parse(text : String) -> Array[@moonpuke.Card] {
   match @moonpuke.parse_cards(text) {
     Some(cards) => cards
-    None => []
+    None => abort("演示牌面无法解析：" + text)
+  }
+}
+
+///|
+fn suited(text : String) -> Array[@moonpuke.Card] {
+  match @moonpuke.parse_suited_cards(text) {
+    Some(cards) => cards
+    None => abort("演示牌面缺少花色或格式错误：" + text)
   }
 }
 
@@ -41,9 +49,8 @@ fn main {
     @moonpuke.doudizhu_rules(),
   )
   println("上家出 88 时的提示数量: " + hints.length().to_string())
-  let steps = @moonpuke.min_steps(hand, @moonpuke.doudizhu_rules())
-  println("地主手牌最少出牌步数: " + steps.to_string())
   let plan = @moonpuke.decompose(hand, @moonpuke.doudizhu_rules())
+  println("地主手牌最少出牌步数: " + plan.length().to_string())
   for play in plan {
     println(
       "  " + @moonpuke.format_cards(play.cards) + "  " + play.combo.describe(),
@@ -64,6 +71,17 @@ fn main {
     @moonpuke.classify(must_parse("3344")).describe(),
   )
 
+  let game15 = @moonpuke.new_paodekuai(11, @moonpuke.default_paodekuai_config())
+  match @moonpuke.tracker_for_deck(deck15) {
+    Some(t) if t.record(game15.hands[0]) =>
+      println(
+        "记入玩家 0 的 15 张手牌后，未见牌 " +
+        t.unseen_count().to_string() +
+        " 张",
+      )
+    _ => abort("跑得快牌堆和手牌不匹配")
+  }
+
   // 掼蛋：级牌、逢人配、贡牌与升级
   println("")
   println("[掼蛋]")
@@ -71,13 +89,13 @@ fn main {
   println(
     "打 5 时 55 压 AA -> " +
     @moonpuke.beats(
-      @moonpuke.classify_guandan(must_parse("55"), level),
-      @moonpuke.classify_guandan(must_parse("AA"), level),
+      @moonpuke.classify_guandan(suited("5♠5♣"), level),
+      @moonpuke.classify_guandan(suited("A♠A♥"), level),
     ).to_string(),
   )
   println(
     "逢人配 5♥ 配 3333 -> " +
-    @moonpuke.classify_guandan(must_parse("33335♥"), level).describe(),
+    @moonpuke.classify_guandan(suited("3♠3♥3♣3♦5♥"), level).describe(),
   )
   let match_ = @moonpuke.new_guandan_match()
   let (team, steps_up) = match_.apply_round([0, 2, 1, 3])
@@ -89,11 +107,12 @@ fn main {
     " 级，当前打 " +
     @moonpuke.rank_label(match_.current_level()),
   )
+  // 截取四家的部分手牌，演示双下后的进贡方向。
   let hands = [
-    must_parse("3456789"),
-    must_parse("345678"),
-    must_parse("345678"),
-    must_parse("大王34567"),
+    suited("3♠4♠5♠6♠7♠8♠9♠"),
+    suited("3♣4♣5♣6♣7♣8♣"),
+    suited("3♥4♥5♥6♥7♥8♥"),
+    suited("大王3♦4♦5♦6♦7♦"),
   ]
   let tribute_plan = @moonpuke.guandan_tribute_plan(
     [0, 2, 1, 3],
@@ -124,6 +143,6 @@ fn main {
       )
       println(tracker.summary())
     }
-    None => println("记牌失败")
+    None => abort("记牌失败")
   }
 }

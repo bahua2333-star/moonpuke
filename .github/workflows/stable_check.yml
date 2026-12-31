@@ -32,9 +32,13 @@ jobs:
       - name: moon check
         run: moon check --deny-warn
 
-      - name: format diff
+      - name: Build all targets
+        run: moon build --target all
+
+      - name: Check formatting and public interfaces
         run: |
           moon fmt
+          moon info
           git diff --exit-code
 
       - name: moon test
@@ -44,3 +48,14 @@ jobs:
       - name: moon test --release
         run: |
           moon test --target all --release
+
+      - name: Run examples
+        run: |
+          moon run cmd/quickstart
+          moon run cmd/main
+
+      - name: Check README example and package contents
+        if: runner.os == 'Linux'
+        run: |
+          sed -n '/^```moonbit$/,/^```$/p' README.md | sed '1d;$d' | diff -u cmd/quickstart/main.mbt -
+          moon package --list

@@ -3,7 +3,7 @@
 
 name = "bahua2333-star/moonpuke"
 
-version = "0.1.1"
+version = "0.1.2"
 
 readme = "README.md"
 
@@ -22,4 +22,4 @@ keywords = [
 
 preferred_target = "wasm"
 
-description = "Chinese classic poker rules engine in pure MoonBit: Dou Dizhu, Pao De Kuai and Guan Dan with a shared hand-type layer, legal-play enumeration, minimum-step hand decomposition, game state machines and a card tracker. Zero dependencies."
+description = "Pure MoonBit card rules for Dou Dizhu, Pao De Kuai and Guan Dan. Includes play enumeration and hand decomposition for the first two games, wildcards and tribute for Guan Dan, and deck-aware card tracking."
