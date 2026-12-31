@@ -24,6 +24,8 @@ pub fn classify_with(Array[Card], ComboRules) -> Combo
 
 pub fn contains_cards(Array[Card], Array[Card]) -> Bool
 
+pub fn decompose(Array[Card], ComboRules) -> Array[Play]
+
 pub fn double_deck() -> Array[Card]
 
 pub fn doudizhu_rules() -> ComboRules
@@ -41,6 +43,8 @@ pub fn legal_plays(Array[Card], Combo, ComboRules) -> Array[Play]
 pub fn make_card(Int32, Int32) -> Card?
 
 pub fn make_rng(Int32) -> Rng
+
+pub fn min_steps(Array[Card], ComboRules) -> Int32
 
 pub fn paodekuai_rules() -> ComboRules
 
