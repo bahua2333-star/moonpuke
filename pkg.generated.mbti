@@ -38,9 +38,27 @@ pub fn format_cards(Array[Card]) -> String
 
 pub fn format_ranks(Array[Card]) -> String
 
+pub fn guandan_advance(Int32, Int32) -> Int32
+
+pub fn guandan_apply_tribute(Array[Array[Card]], Tribute, Card, Int32) -> Bool
+
 pub fn guandan_beats(Array[Card], Combo, Int32) -> Bool
 
 pub fn guandan_interpretations(Array[Card], Int32) -> Array[Combo]
+
+pub fn guandan_next_level(Int32) -> Int32
+
+pub fn guandan_return_card(Array[Card], Int32) -> Card?
+
+pub fn guandan_round_result(Array[Int32]) -> (Int32, Int32)
+
+pub fn guandan_team(Int32) -> Int32
+
+pub fn guandan_tribute_card(Array[Card], Int32) -> Card?
+
+pub fn guandan_tribute_plan(Array[Int32], Array[Array[Card]], Int32) -> TributePlan
+
+pub fn guandan_valid_return(Card, Int32) -> Bool
 
 pub fn guandan_value(Int32, Int32) -> Int32
 
@@ -60,7 +78,11 @@ pub fn min_steps(Array[Card], ComboRules) -> Int32
 
 pub fn new_doudizhu(Int32, Int32) -> DoudizhuGame
 
+pub fn new_guandan_match() -> GuandanMatch
+
 pub fn new_paodekuai(Int32, PaodekuaiConfig) -> PaodekuaiGame
+
+pub fn new_tracker(Int32) -> CardTracker
 
 pub fn paodekuai_deck(Int32) -> Array[Card]
 
@@ -84,6 +106,8 @@ pub fn sort_cards(Array[Card]) -> Unit
 
 pub fn suit_symbol(Int32) -> String
 
+pub fn tracker_from(Int32, Array[Card]) -> CardTracker?
+
 // Errors
 
 // Types and methods
@@ -94,6 +118,19 @@ pub(all) struct Card {
 }
 pub fn Card::is_joker(Self) -> Bool
 pub fn Card::label(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct CardTracker {
+  decks : Int32
+  mut seen : Array[Int32]
+}
+pub fn CardTracker::max_remaining_rank(Self) -> Int32
+pub fn CardTracker::record(Self, Array[Card]) -> Bool
+pub fn CardTracker::remaining_card(Self, Card) -> Int32
+pub fn CardTracker::remaining_rank(Self, Int32) -> Int32
+pub fn CardTracker::remaining_ranks(Self) -> Array[Int32]
+pub fn CardTracker::summary(Self) -> String
+pub fn CardTracker::unseen_count(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Combo {
@@ -161,6 +198,17 @@ pub fn DoudizhuGame::pass(Self, Int32) -> Bool
 pub fn DoudizhuGame::play(Self, Int32, Array[Card]) -> Bool
 pub fn DoudizhuGame::score(Self) -> (Int32, Int32)
 
+#derive(@debug.Debug)
+pub(all) struct GuandanMatch {
+  mut levels : Array[Int32]
+  mut a_failures : Array[Int32]
+  mut rounds : Int32
+  mut winner : Int32
+  mut last_order : Array[Int32]
+}
+pub fn GuandanMatch::apply_round(Self, Array[Int32]) -> (Int32, Int32)
+pub fn GuandanMatch::current_level(Self) -> Int32
+
 #derive(Eq, @debug.Debug)
 pub(all) struct PaodekuaiConfig {
   hand_size : Int32
@@ -198,6 +246,20 @@ pub(all) struct Rng {
 }
 pub fn Rng::next_int(Self, Int32) -> Int32
 pub fn Rng::next_u64(Self) -> UInt64
+
+#derive(@debug.Debug)
+pub(all) struct Tribute {
+  from_player : Int32
+  to_player : Int32
+  card : Card
+}
+
+#derive(@debug.Debug)
+pub(all) struct TributePlan {
+  tributes : Array[Tribute]
+  resisted : Bool
+  leader : Int32
+}
 
 // Type aliases
 
