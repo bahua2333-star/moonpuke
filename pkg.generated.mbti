@@ -26,6 +26,8 @@ pub fn contains_cards(Array[Card], Array[Card]) -> Bool
 
 pub fn decompose(Array[Card], ComboRules) -> Array[Play]
 
+pub fn default_paodekuai_config() -> PaodekuaiConfig
+
 pub fn double_deck() -> Array[Card]
 
 pub fn doudizhu_rules() -> ComboRules
@@ -47,6 +49,10 @@ pub fn make_rng(Int32) -> Rng
 pub fn min_steps(Array[Card], ComboRules) -> Int32
 
 pub fn new_doudizhu(Int32, Int32) -> DoudizhuGame
+
+pub fn new_paodekuai(Int32, PaodekuaiConfig) -> PaodekuaiGame
+
+pub fn paodekuai_deck(Int32) -> Array[Card]
 
 pub fn paodekuai_rules() -> ComboRules
 
@@ -144,6 +150,31 @@ pub fn DoudizhuGame::multiplier(Self) -> Int32
 pub fn DoudizhuGame::pass(Self, Int32) -> Bool
 pub fn DoudizhuGame::play(Self, Int32, Array[Card]) -> Bool
 pub fn DoudizhuGame::score(Self) -> (Int32, Int32)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PaodekuaiConfig {
+  hand_size : Int32
+  must_follow : Bool
+  first_must_include_spade3 : Bool
+  bomb_bonus : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct PaodekuaiGame {
+  mut hands : Array[Array[Card]]
+  mut config : PaodekuaiConfig
+  mut current : Int32
+  mut last_play : Play?
+  mut last_player : Int32
+  mut pass_count : Int32
+  mut bombs_by_player : Array[Int32]
+  mut first_play_done : Bool
+  mut winner : Int32
+}
+pub fn PaodekuaiGame::is_leading(Self) -> Bool
+pub fn PaodekuaiGame::pass(Self, Int32) -> Bool
+pub fn PaodekuaiGame::play(Self, Int32, Array[Card]) -> Bool
+pub fn PaodekuaiGame::score(Self) -> Array[Int32]
 
 #derive(@debug.Debug)
 pub(all) struct Play {
