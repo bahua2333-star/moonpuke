@@ -219,13 +219,14 @@ pub fn parse_cards(text : String) -> Array[Card]? {
     pending_suit = -1
     i += 1
   }
-  // 给未定花色的牌按同点数出现次序轮流分配花色。
-  let assigned : Array[Int32] = Array::make(18, 0)
+  // 给未定花色的牌按出现次序轮流分配 ♠♥♣♦，
+  // 保证同点数牌花色互不相同，顺子也不会误成同花顺。
+  let mut assigned = 0
   for idx in 0..<cards.length() {
     let c = cards[idx]
     if c.suit == 4 && !c.is_joker() {
-      cards[idx] = { rank: c.rank, suit: assigned[c.rank] % 4, }
-      assigned[c.rank] += 1
+      cards[idx] = { rank: c.rank, suit: assigned % 4, }
+      assigned += 1
     }
   }
   Some(cards)

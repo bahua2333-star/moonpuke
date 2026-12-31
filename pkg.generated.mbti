@@ -20,6 +20,8 @@ pub fn big_joker() -> Card
 
 pub fn classify(Array[Card]) -> Combo
 
+pub fn classify_guandan(Array[Card], Int32) -> Combo
+
 pub fn classify_with(Array[Card], ComboRules) -> Combo
 
 pub fn contains_cards(Array[Card], Array[Card]) -> Bool
@@ -36,9 +38,17 @@ pub fn format_cards(Array[Card]) -> String
 
 pub fn format_ranks(Array[Card]) -> String
 
+pub fn guandan_beats(Array[Card], Combo, Int32) -> Bool
+
+pub fn guandan_interpretations(Array[Card], Int32) -> Array[Combo]
+
+pub fn guandan_value(Int32, Int32) -> Int32
+
 pub fn has_beating_play(Array[Card], Combo, ComboRules) -> Bool
 
 pub fn invalid_combo(Int32) -> Combo
+
+pub fn is_wild(Card, Int32) -> Bool
 
 pub fn legal_plays(Array[Card], Combo, ComboRules) -> Array[Play]
 

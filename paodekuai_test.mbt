@@ -72,7 +72,7 @@ test "paodekuai combos in game" {
   // 三带对合法，三带一不合法
   let game = make_paodekuai("3♠3♥3♣44", "56789", "10JQKA", false)
   assert_true(!game.play(0, must_parse("3334")))
-  assert_true(game.play(0, must_parse("33344")))
+  assert_true(game.play(0, must_parse("3334♠4♥")))
   assert_eq(game.winner, 0)
 }
 

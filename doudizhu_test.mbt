@@ -49,7 +49,7 @@ test "play flow and pass rotation" {
   assert_eq(game.current, 1)
   assert_true(game.is_leading())
   assert_true(!game.play(1, must_parse("56"))) // 56 不是合法牌型
-  assert_true(game.play(1, must_parse("5")))
+  assert_true(game.play(1, must_parse("5♥")))
 }
 
 ///|
